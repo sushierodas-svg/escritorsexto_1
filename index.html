@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller de Escritura Creativa - Escribamos Historias Diferentes</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .contenedor-taller {
+            width: 100%;
+            max-width: 1100px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            min-height: 800px;
+        }
+
+        .pagina {
+            display: none;
+            width: 100%;
+            min-height: 750px;
+            padding: 35px 45px;
+            animation: fadeIn 0.5s ease-in;
+            overflow-y: auto;
+            max-height: 80vh;
+            padding-bottom: 120px;
+        }
+
+        .pagina.activa {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* PORTADA */
+        .portada {
+            background: linear-gradient(135deg, #db6015 0%, #f7be00 100%);
+            color: white;
+            text-align: center;
+            justify-content: center !important;
+            padding: 60px 40px;
+        }
+
+        .portada h1 {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .portada h2 {
+            font-size: 32px;
+            color: #ffffff;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.3);
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .portada-ilustracion {
+            font-size: 90px;
+            margin: 25px 0;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .portada-mensaje {
+            font-size: 18px;
+            font-style: italic;
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 18px 25px;
+            border-radius: 10px;
+            border-left: 5px solid #ffffff;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+
+        /* CONTENIDO */
+        h1 {
+            color: #244b5a;
+            font-size: 36px;
+            margin-bottom: 20px;
+            margin-top: 0;
+            border-bottom: 4px solid #db6015;
+            padding-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        h2 {
+            color: #db6015;
+            font-size: 26px;
+            margin-bottom: 16px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        h3 {
+            color: #244b5a;
+            font-size: 20px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        p {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        .cuadro-contenido {
+            background: #f0f8ff;
+            border-left: 5px solid #db6015;
+            padding: 20px;
+            margin: 16px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .cuadro-contenido p {
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .cuadro-contenido p:last-child {
+            margin-bottom: 0;
+        }
+
+        .icono {
+            font-size: 40px;
+            margin: 10px 0;
+        }
+
+        .organizador {
+            background: #f0f8ff;
+            border: 3px solid #db6015;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+
+        .campo-organizador {
+            margin: 14px 0;
+        }
+
+        .campo-organizador label {
+            display: block;
+            color: #244b5a;
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .campo-organizador input,
+        .campo-organizador textarea,
+        .campo-organizador select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .campo-organizador input:focus,
+        .campo-organizador textarea:focus,
+        .campo-organizador select:focus {
+            outline: none;
+            border-color: #db6015;
+            box-shadow: 0 0 10px rgba(219, 96, 21, 0.2);
+        }
+
+        .campo-organizador textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* EDITOR DE HISTORIAS */
+        .editor-container {
+            background: white;
+            border: 3px solid #f7be00;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 4px 12px rgba(247, 190, 0, 0.15);
+        }
+
+        .editor-titulo {
+            color: #db6015;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f7be00;
+        }
+
+        .editor-campo {
+            margin: 16px 0;
+        }
+
+        .editor-label {
+            display: block;
+            color: #244b5a;
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .editor-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .editor-input:focus {
+            outline: none;
+            border-color: #db6015;
+            box-shadow: 0 0 10px rgba(219, 96, 21, 0.2);
+        }
+
+        .toolbar {
+            background: #f0f8ff;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button {
+            background: #244b5a;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .toolbar button:hover {
+            background: #db6015;
+            transform: translateY(-2px);
+        }
+
+        #editor {
+            width: 100%;
+            min-height: 300px;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.7;
+            font-family: inherit;
+            color: #333;
+            background: white;
+        }
+
+        #editor:focus {
+            outline: none;
+            border-color: #db6015;
+            box-shadow: 0 0 10px rgba(219, 96, 21, 0.2);
+        }
+
+        #editor[contenteditable] {
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .contador {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .palabras-count {
+            font-weight: bold;
+            color: #db6015;
+        }
+
+        .checklist {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 3px solid #28a745;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 16px 0;
+        }
+
+        .checklist h3 {
+            color: #155724;
+            margin-bottom: 12px;
+            margin-top: 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 15px;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checklist-item label {
+            cursor: pointer;
+            color: #155724;
+        }
+
+        .alerta {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0;
+            color: #856404;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .alerta-exito {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .grilla-roles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 14px 0;
+        }
+
+        .rol-card {
+            background: #f0f8ff;
+            border: 3px solid #db6015;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .rol-card .icono {
+            font-size: 35px;
+            margin: 8px 0;
+        }
+
+        .rol-card strong {
+            color: #244b5a;
+            font-size: 15px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .rol-card p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* BOTONES */
+        .botones-container {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .boton {
+            background: linear-gradient(90deg, #db6015 0%, #c84f0a 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(219, 96, 21, 0.2);
+        }
+
+        .boton:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(219, 96, 21, 0.35);
+        }
+
+        .boton:active {
+            transform: translateY(-1px);
+        }
+
+        .boton-secundario {
+            background: linear-gradient(90deg, #f7be00 0%, #e6a800 100%);
+            color: #244b5a;
+        }
+
+        /* NAVEGACIÓN */
+        .controles {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 2px solid #f0f8ff;
+            padding-top: 15px;
+        }
+
+        .flecha {
+            background: linear-gradient(135deg, #db6015 0%, #c84f0a 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(219, 96, 21, 0.25);
+        }
+
+        .flecha:hover {
+            transform: scale(1.12);
+            box-shadow: 0 8px 20px rgba(219, 96, 21, 0.4);
+        }
+
+        .indicador {
+            color: #244b5a;
+            font-weight: bold;
+            font-size: 15px;
+            background: #f7be00;
+            padding: 8px 16px;
+            border-radius: 25px;
+            box-shadow: 0 3px 10px rgba(247, 190, 0, 0.2);
+        }
+
+        .instruccion-paso {
+            background: linear-gradient(90deg, #e6f2ff 0%, #d9ecff 100%);
+            border: 3px solid #244b5a;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .numero-paso {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            background: linear-gradient(135deg, #db6015 0%, #c84f0a 100%);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .instruccion-paso strong {
+            color: #244b5a;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .instruccion-paso p {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .mensaje-estado {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .mensaje-exito {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .mensaje-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .pagina {
+                padding: 25px 20px;
+                padding-bottom: 100px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .grilla-roles {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .botones-container {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+            }
+
+            .controles {
+                padding: 0 20px;
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+
+        .cuento-texto {
+            line-height: 1.8;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor-taller">
+
+    <!-- PÁGINA 1: PORTADA -->
+    <div class="pagina activa">
+        <div class="portada">
+            <div class="portada-ilustracion">✍️📖</div>
+            <h1>Escribamos Historias</h1>
+            <h2>Historias Diferentes</h2>
+            <p style="color: white; font-size: 18px; margin: 15px 0;">Taller de Escritura Creativa Basado en "Todos Somos Héroes"</p>
+            <div class="portada-mensaje">
+                "Cada persona tiene una historia única por contar. En este taller, serás autor de tu propia historia donde los personajes rompen los estereotipos."
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA 2: INSTRUCCIONES Y OBJETIVO -->
+    <div class="pagina">
+        <h1>🎯 ¿Qué haremos?</h1>
+        
+        <div class="instruccion-paso">
+            <div class="numero-paso">1</div>
+            <strong>Lee el cuento "Todos Somos Héroes"</strong>
+            <p>Comprende cómo los personajes tienen roles diferentes a los estereotipos tradicionales.</p>
+        </div>
+
+        <div class="instruccion-paso">
+            <div class="numero-paso">2</div>
+            <strong>Serás autor de tu propia historia</strong>
+            <p>Crea tu cuento, fábula o historia donde los personajes jueguen papeles fuera de lo común.</p>
+        </div>
+
+        <div class="instruccion-paso">
+            <div class="numero-paso">3</div>
+            <strong>Escribe en el editor digital</strong>
+            <p>Usa la herramienta integrada en este taller para escribir tu historia.</p>
+        </div>
+
+        <div class="instruccion-paso">
+            <div class="numero-paso">4</div>
+            <strong>Envía tu trabajo a la maestra</strong>
+            <p>Descarga tu historia como PDF profesional y comparte con tu maestra.</p>
+        </div>
+
+        <h2 style="margin-top: 25px;">📚 Objetivo de Aprendizaje</h2>
+        <div class="cuadro-contenido">
+            <p><strong>Crear historias originales</strong> donde los personajes desafíen los roles estereotipados tradicionales, ejercitando la creatividad, la escritura y la reflexión sobre igualdad de género y roles sociales.</p>
+        </div>
+    </div>
+
+    <!-- PÁGINA 3: CUENTO "TODOS SOMOS HÉROES" -->
+    <div class="pagina">
+        <h1>📖 Cuento: "Todos Somos Héroes"</h1>
+        
+        <div class="cuadro-contenido">
+            <p style="text-align: center; font-style: italic; color: #db6015; font-size: 16px;">
+                Un cuento sobre roles diferentes y personas extraordinarias
+            </p>
+        </div>
+
+        <div class="cuento-texto" style="background: #f9f9f9; padding: 18px; border-radius: 10px;">
+            <h3 style="margin-top: 0; text-align: center;">Todos Somos Héroes</h3>
+
+            <p><strong>En la pequeña ciudad de Lumina</strong>, ocurrió algo extraordinario. Un día común, el puente más importante de la ciudad comenzó a derrumbarse. El puente conectaba dos partes que durante años no se hablaban.</p>
+
+            <p><strong>Todos gritaron pidiendo ayuda al superhéroe de la ciudad: Captain Trueno,</strong> un hombre fuerte y musculoso que siempre salvaba el día. Pero estaba enfermo. La ciudad se desesperó.</p>
+
+            <p><strong>Fue entonces cuando María salió corriendo.</strong> María era ingeniera civil, pero trabajaba limpiando las calles. Ella había estudiado construcción por las noches. Nadie lo sabía porque nadie le preguntaba.</p>
+
+            <p>"¡Tengo un plan!", gritó María. "¡Pero necesito ayuda!"</p>
+
+            <p><strong>De repente aparecieron personas inesperadas:</strong></p>
+
+            <p><strong>Santiago,</strong> un papá que cuidaba a sus hijos en casa mientras su esposa era abogada. "¡Yo organizo a la gente!", gritó corriendo hacia el puente.</p>
+
+            <p><strong>La abuela Rosa,</strong> quien todos creían que solo tejía. Pero Rosa era arquitecta jubilada que había diseñado puentes. "Conozco cada piedra de esta estructura", afirmó.</p>
+
+            <p><strong>Alex,</strong> una estudiante en silla de ruedas que trabajaba en tecnología. "¡Por aquí! ¡Perfecto!", dirigía a todos con precisión desde su computadora.</p>
+
+            <p><strong>Pedro,</strong> un artista que vendía cuadros en la calle. Con sus manos creativas hacía nudos imposibles y estructuras fuertes.</p>
+
+            <p><strong>La doctora Lucía,</strong> lista con botiquín. "Los héroes también se cansan", recordó a todos.</p>
+
+            <p><strong>Omar,</strong> el migrante que llevaba 2 años en la ciudad. Trabajaba sin parar, motivando: "¡Vamos! ¡Podemos lograrlo!"</p>
+
+            <p>Durante 5 horas, <strong>todos trabajaron juntos.</strong> El puente se estabilizó lo suficiente para que nadie saliera lastimado.</p>
+
+            <p><strong>Cuando todo terminó, la ciudad aprendió una lección:</strong> No fue un superhéroe quien salvó el puente. <strong>Fueron personas ordinarias con talentos extraordinarios.</strong> Un ingeniero invisible. Un papá. Una abuela. Una joven en silla de ruedas. Un artista. Una doctora. Un migrante.</p>
+
+            <p style="text-align: center; font-size: 16px; color: #db6015; font-weight: bold; margin: 20px 0; background: #f0f8ff; padding: 15px; border-radius: 8px;">
+                "Todos somos héroes cuando usamos nuestros talentos<br>para ayudar a otros, sin importar quiénes somos."
+            </p>
+        </div>
+
+        <div class="alerta">
+            <strong>💭 Reflexiona:</strong> ¿Qué roles rompieron estereotipos en este cuento? ¿Cuáles te sorprendieron? ¿Cómo puedes crear una historia parecida?
+        </div>
+    </div>
+
+    <!-- PÁGINA 4: ROLES NO CONVENCIONALES -->
+    <div class="pagina">
+        <h1>💡 Ideas para Roles NO Convencionales</h1>
+        
+        <p>En tu historia, los personajes pueden tomar papeles diferentes. Aquí hay ejemplos:</p>
+
+        <div class="grilla-roles">
+            <div class="rol-card">
+                <div class="icono">🦸</div>
+                <strong>Héroes no solo hombres</strong>
+                <p>Las mujeres pueden ser valientes y salvar el día.</p>
+            </div>
+
+            <div class="rol-card">
+                <div class="icono">👹</div>
+                <strong>No siempre hay villano</strong>
+                <p>El antagonista puede ser la naturaleza, el tiempo, la ignorancia.</p>
+            </div>
+
+            <div class="rol-card">
+                <div class="icono">👑</div>
+                <strong>Príncipes también corren peligro</strong>
+                <p>No es solo la princesa quien necesita ser rescatada.</p>
+            </div>
+
+            <div class="rol-card">
+                <div class="icono">👶</div>
+                <strong>Papás cuidan bebés</strong>
+                <p>Los hombres pueden ser cuidadores amorosos.</p>
+            </div>
+
+            <div class="rol-card">
+                <div class="icono">💼</div>
+                <strong>Mamás también trabajan</strong>
+                <p>Las mujeres tienen carreras profesionales propias.</p>
+            </div>
+
+            <div class="rol-card">
+                <div class="icono">🌟</div>
+                <strong>Cualquiera puede ser especial</strong>
+                <p>Gente marginada o diferente puede ser protagonista.</p>
+            </div>
+        </div>
+
+        <div class="alerta">
+            <strong>✨ Inspiración:</strong> Ya leíste "Todos Somos Héroes". Ahora crea tu propia historia con personajes que rompan los estereotipos.
+        </div>
+    </div>
+
+    <!-- PÁGINA 5: PLANIFICACIÓN -->
+    <div class="pagina">
+        <h1>📋 Paso 1: Planifica tu Historia</h1>
+        
+        <p>Antes de escribir, organiza tus ideas. Completa este formulario:</p>
+
+        <div class="organizador">
+            <div class="campo-organizador">
+                <label for="titulo-historia">📌 Título de tu historia:</label>
+                <input type="text" id="titulo-historia" placeholder="Escribe un título creativo...">
+            </div>
+
+            <div class="campo-organizador">
+                <label for="genero-historia">📚 Tipo de historia:</label>
+                <select id="genero-historia">
+                    <option value="">-- Selecciona --</option>
+                    <option value="cuento">Cuento</option>
+                    <option value="fábula">Fábula</option>
+                    <option value="leyenda">Leyenda</option>
+                    <option value="misterio">Misterio</option>
+                    <option value="aventura">Aventura</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </div>
+
+            <div class="campo-organizador">
+                <label for="protagonista">🦸 Protagonista (personaje principal):</label>
+                <input type="text" id="protagonista" placeholder="¿Quién es? ¿Qué rol no convencional tiene?">
+            </div>
+
+            <div class="campo-organizador">
+                <label for="otros-personajes">👥 Otros personajes:</label>
+                <textarea id="otros-personajes" placeholder="Describe otros personajes importantes..."></textarea>
+            </div>
+
+            <div class="campo-organizador">
+                <label for="conflicto">⚡ Conflicto o problema:</label>
+                <input type="text" id="conflicto" placeholder="¿Cuál es el problema? (no tiene que ser una persona villana)">
+            </div>
+
+            <div class="campo-organizador">
+                <label for="resolucion">✅ Cómo se resuelve:</label>
+                <textarea id="resolucion" placeholder="¿Cómo se soluciona? ¿Cuál es el final?"></textarea>
+            </div>
+
+            <div class="campo-organizador">
+                <label for="mensaje">💭 Mensaje o enseñanza:</label>
+                <input type="text" id="mensaje" placeholder="¿Qué aprendizaje deja tu historia?">
+            </div>
+        </div>
+
+        <div class="alerta">
+            <strong>💡 Consejo:</strong> No necesitas llenar todo perfectamente. Puedes usar esto como guía.
+        </div>
+    </div>
+
+    <!-- PÁGINA 6: EDITOR -->
+    <div class="pagina">
+        <h1>✍️ Paso 2: Escribe tu Historia</h1>
+        
+        <p>Tu texto debe tener <strong>400-2000 palabras</strong>, personajes con roles no convencionales y un final definido.</p>
+
+        <div class="editor-container">
+            <div class="editor-titulo">📝 Mi Historia</div>
+            
+            <div class="editor-campo">
+                <label class="editor-label" for="autor-nombre">Autor/Autora (tu nombre):</label>
+                <input type="text" id="autor-nombre" class="editor-input" placeholder="Tu nombre completo">
+            </div>
+
+            <div class="editor-campo">
+                <label class="editor-label" for="titulo-final">Título de la historia:</label>
+                <input type="text" id="titulo-final" class="editor-input" placeholder="Título de tu historia">
+            </div>
+
+            <div class="editor-campo">
+                <label class="editor-label">Escribe tu historia aquí:</label>
+                <div class="toolbar">
+                    <button type="button" onclick="aplicarBold()"><strong>Negrita</strong></button>
+                    <button type="button" onclick="aplicarItalic()" style="font-style: italic;">Itálica</button>
+                    <button type="button" onclick="aplicarUnderline()" style="text-decoration: underline;">Subrayado</button>
+                </div>
+                <div id="editor" contenteditable="true" class="editor-texto" placeholder="Escribe aquí tu cuento, fábula o historia..."></div>
+                <div class="contador">
+                    <span>Palabras: <span class="palabras-count">0</span></span>
+                    <span id="validacion-palabras" style="color: #666;">Escribe entre 400 y 2000 palabras</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="checklist">
+            <h3>✅ Antes de descargar</h3>
+            <div class="checklist-item">
+                <input type="checkbox" id="check1">
+                <label for="check1">Tiene al menos 400 palabras</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check2">
+                <label for="check2">Personajes con roles no convencionales</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check3">
+                <label for="check3">El conflicto está claro</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check4">
+                <label for="check4">La historia tiene un final definido</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check5">
+                <label for="check5">Revisé ortografía y gramática</label>
+            </div>
+        </div>
+
+        <div class="botones-container">
+            <button class="boton boton-secundario" onclick="descargarPDF()">📥 Descargar como PDF</button>
+        </div>
+
+        <div id="mensaje-descarga"></div>
+    </div>
+
+    <!-- PÁGINA 7: ENTREGA -->
+    <div class="pagina">
+        <h1>🎉 ¡Listo para Entregar!</h1>
+        
+        <div class="alerta alerta-exito">
+            <strong>✅ Paso Final:</strong> Descarga tu historia como PDF profesional para compartir con tu maestra.
+        </div>
+
+        <h2>¿Cómo funciona?</h2>
+        <div class="cuadro-contenido">
+            <p><strong>1. Vuelve a la página anterior (Editar historia)</strong></p>
+            <p><strong>2. Haz clic en "Descargar Historia"</strong></p>
+            <p><strong>3. Se descargará un archivo PDF automáticamente</strong></p>
+            <p><strong>4. El PDF estará en tu carpeta Descargas</strong></p>
+            <p><strong>5. ¡Listo! Sube el PDF a Canvas para tu maestra</strong></p>
+        </div>
+
+        <h2>Pasos Detallados</h2>
+        
+        <div class="alerta">
+            <strong>PASO 1: Haz clic "Descargar Historia"</strong><br>
+            En la página anterior (Editor), escribe tu historia y haz clic en el botón
+        </div>
+
+        <div class="alerta">
+            <strong>PASO 2: Se descarga automáticamente</strong><br>
+            El archivo PDF se descarga directamente en tu carpeta Descargas<br>
+            Nombre: <strong>titulo_autor.pdf</strong><br>
+            ✅ Es un PDF verdadero (no HTML)
+        </div>
+
+        <div class="alerta">
+            <strong>PASO 3: Abre el PDF</strong><br>
+            1. Ve a tu carpeta Descargas<br>
+            2. Busca el archivo <strong>.pdf</strong><br>
+            3. Abre el archivo (doble clic)<br>
+            4. Se abre en tu lector PDF
+        </div>
+
+        <div class="alerta">
+            <strong>PASO 4: Envía a tu maestra</strong><br>
+            Tu PDF está listo para enviar a Canvas<br>
+            ✅ Profesional<br>
+            ✅ Con tu información<br>
+            ✅ Con tu contenido completo<br>
+            ¡Listo para entregar! 🎉
+        </div>
+
+        <h2>Requisitos de Entrega</h2>
+        <div class="checklist">
+            <div class="checklist-item">
+                <input type="checkbox" disabled checked>
+                <label>Tu historia tiene entre 400 y 2000 palabras ✓</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" disabled checked>
+                <label>Incluye nombre de autor/autora ✓</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" disabled checked>
+                <label>Personajes con roles no convencionales ✓</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" disabled checked>
+                <label>Ortografía y gramática revisadas ✓</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" disabled checked>
+                <label>Archivo descargado y convertido a PDF ✓</label>
+            </div>
+        </div>
+
+        <div class="alerta">
+            <strong>📅 Recuerda:</strong> Verifica la fecha de entrega en Canvas. Las historias enviadas después de la fecha no serán calificadas.
+        </div>
+
+        <div class="botones-container">
+            <button class="boton boton-secundario" onclick="volverAEditar()">← Volver a Editar</button>
+        </div>
+    </div>
+
+    <!-- CONTROLES DE NAVEGACIÓN -->
+    <div class="controles">
+        <button class="flecha" onclick="paginaAnterior()">⬅️</button>
+        <div class="indicador">
+            <span id="pagina-actual">1</span> / <span id="total-paginas">7</span>
+        </div>
+        <button class="flecha" onclick="paginaSiguiente()">➡️</button>
+    </div>
+
+</div>
+
+<script>
+    let paginaActual = 0;
+    const paginas = document.querySelectorAll('.pagina');
+    const totalPaginas = paginas.length;
+
+    document.getElementById('total-paginas').textContent = totalPaginas;
+
+    function mostrarPagina(n) {
+        paginas.forEach(p => p.classList.remove('activa'));
+        paginas[paginaActual].classList.add('activa');
+        document.getElementById('pagina-actual').textContent = paginaActual + 1;
+        window.scrollTo(0, 0);
+    }
+
+    function paginaSiguiente() {
+        if (paginaActual < totalPaginas - 1) {
+            paginaActual++;
+            mostrarPagina(paginaActual);
+        }
+    }
+
+    function paginaAnterior() {
+        if (paginaActual > 0) {
+            paginaActual--;
+            mostrarPagina(paginaActual);
+        }
+    }
+
+    // Navegación con teclado
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'ArrowRight') paginaSiguiente();
+        if (event.key === 'ArrowLeft') paginaAnterior();
+    });
+
+    const editor = document.getElementById('editor');
+
+    // Contador de palabras
+    editor.addEventListener('input', function() {
+        const texto = this.innerText.trim();
+        const palabras = texto.split(/\s+/).filter(p => p.length > 0).length;
+        document.querySelector('.palabras-count').textContent = palabras;
+        
+        const validacion = document.getElementById('validacion-palabras');
+        if (palabras < 400) {
+            validacion.textContent = `Faltan ${400 - palabras} palabras`;
+            validacion.style.color = '#dc3545';
+        } else if (palabras > 2000) {
+            validacion.textContent = `Exceso de ${palabras - 2000} palabras`;
+            validacion.style.color = '#dc3545';
+        } else {
+            validacion.textContent = '✓ Cantidad de palabras correcta';
+            validacion.style.color = '#28a745';
+            validacion.fontWeight = 'bold';
+        }
+    });
+
+    // Funciones de formato
+    function aplicarBold() {
+        document.execCommand('bold', false, null);
+        editor.focus();
+    }
+
+    function aplicarItalic() {
+        document.execCommand('italic', false, null);
+        editor.focus();
+    }
+
+    function aplicarUnderline() {
+        document.execCommand('underline', false, null);
+        editor.focus();
+    }
+
+    function mostrarMensaje(texto, tipo = 'exito') {
+        const msgDiv = document.getElementById('mensaje-descarga');
+        msgDiv.innerHTML = `<div class="mensaje-estado mensaje-${tipo}">${texto}</div>`;
+        setTimeout(() => {
+            msgDiv.innerHTML = '';
+        }, 5000);
+    }
+
+    function descargarPDF() {
+        var texto = editor.innerText.trim();
+        var palabras = texto.split(/\s+/).filter(function(p) { return p.length > 0; }).length;
+        var autor = document.getElementById('autor-nombre').value.trim();
+        var titulo = document.getElementById('titulo-final').value.trim();
+        var genero = document.getElementById('genero-historia').value || 'Cuento';
+        var protagonista = document.getElementById('protagonista').value || 'No especificado';
+
+        // Validaciones
+        if (!autor) {
+            mostrarMensaje('⚠️ Por favor, escribe tu nombre.', 'error');
+            return;
+        }
+
+        if (!titulo) {
+            mostrarMensaje('⚠️ Por favor, escribe el título de tu historia.', 'error');
+            return;
+        }
+
+        if (texto.length === 0) {
+            mostrarMensaje('⚠️ Por favor, escribe algo en tu historia.', 'error');
+            return;
+        }
+
+        if (palabras < 400) {
+            mostrarMensaje('⚠️ Tu historia debe tener al menos 400 palabras. Tienes ' + palabras + '.', 'error');
+            return;
+        }
+
+        if (palabras > 2000) {
+            mostrarMensaje('⚠️ Tu historia no puede exceder 2000 palabras. Tienes ' + palabras + '.', 'error');
+            return;
+        }
+
+        try {
+            // Crear PDF
+            var jsPDFLib = window.jspdf;
+            var PDF = jsPDFLib.jsPDF;
+            var doc = new PDF({
+                orientation: 'p',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            // Configuración
+            var margen = 20;
+            var ancho = doc.internal.pageSize.getWidth() - (margen * 2);
+            var alturaY = 20;
+
+            // Título
+            doc.setFontSize(20);
+            doc.setTextColor(219, 96, 21);
+            doc.text(titulo, margen, alturaY);
+            alturaY += 10;
+
+            // Autor
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Por: ' + autor, margen, alturaY);
+            alturaY += 10;
+
+            // Línea separadora
+            doc.setDrawColor(219, 96, 21);
+            doc.line(margen, alturaY, margen + ancho, alturaY);
+            alturaY += 8;
+
+            // Información
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Tipo: ' + genero, margen, alturaY);
+            alturaY += 6;
+            doc.text('Protagonista: ' + protagonista, margen, alturaY);
+            alturaY += 6;
+            doc.text('Palabras: ' + palabras, margen, alturaY);
+            alturaY += 6;
+            var fecha = new Date().toLocaleDateString('es-ES');
+            doc.text('Fecha: ' + fecha, margen, alturaY);
+            alturaY += 10;
+
+            // Contenido
+            doc.setFontSize(11);
+            doc.setTextColor(51, 51, 51);
+
+            // Dividir texto en líneas
+            var lineasTexto = doc.splitTextToSize(texto, ancho);
+
+            for (var i = 0; i < lineasTexto.length; i++) {
+                if (alturaY > doc.internal.pageSize.getHeight() - margen) {
+                    doc.addPage();
+                    alturaY = margen;
+                }
+                doc.text(lineasTexto[i], margen, alturaY);
+                alturaY += 6;
+            }
+
+            // Pie de página
+            doc.setFontSize(9);
+            doc.setTextColor(150, 150, 150);
+            var paginaActual = doc.internal.pages.length - 1;
+            doc.text('Taller de Escritura Creativa - Escolaris', margen, doc.internal.pageSize.getHeight() - 10);
+
+            // Descargar
+            var nombreArchivo = titulo.replace(/\s+/g, '_') + '_' + autor.replace(/\s+/g, '_') + '.pdf';
+            doc.save(nombreArchivo);
+
+            mostrarMensaje('✅ PDF "' + nombreArchivo + '" descargado correctamente.', 'exito');
+        } catch(e) {
+            mostrarMensaje('❌ Error: ' + e.message, 'error');
+        }
+    }
+
+    function volverAEditar() {
+        paginaActual = 5;
+        mostrarPagina(paginaActual);
+    }
+
+    mostrarPagina(paginaActual);
+</script>
+
+</body>
+</html>
